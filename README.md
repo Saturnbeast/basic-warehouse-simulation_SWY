@@ -43,3 +43,27 @@ This task builds on the Task 1 validation rules (`inputs/practice-data (1).csv`,
   1. `clear_fault()` acknowledges the fault after the bad input or rule issue is fixed.
   2. `reset()` returns the controller to `IDLE` and clears `station_clock` for the next run (blocked while a fault is still latched).
 
+
+# Warehouse Simulation — Task 3: Simulate Workflow
+
+## Overview
+This task builds on the Task 1–2 validation and control rules by running a discrete-event workflow simulation in `sim_workflow.py`. It loads the 24 synthetic jobs across five stations (`Station 1`–`Station 5`), queues them by priority and arrival time, and logs every arrival, start, and completion event.
+
+## Tools & Inputs
+- **Tools:** Python 3, `pandas`, `heapq`, Visual Studio Code, PowerShell
+- **Inputs (kept untouched):**
+  - `practice-data (2).csv` (24 synthetic jobs across `job_id`, `station`, `arrival_min`, `process_min`, `priority`)
+  - `data-dictionary (2).csv`
+  - `mock-input (2).json`
+  - `validation-template (2).csv`
+- **Outputs:**
+  - `task3_schedule_output.csv` (per-job `wait_min`, `start_min`, `end_min`, and `turnaround_min`)
+  - `task3_event_log.csv` (72 chronological events for `T01`)
+  - `validation-template-task3.csv` (validation results for `T01`–`T03`)
+
+## How the Simulation Works
+- **Validation first:** Rejects empty files, missing columns, null values, duplicate `job_id`s, invalid stations/priorities, and invalid times (`arrival_min < 0` or `process_min <= 0`). Missing values are never silently filled in.
+- **Per-station queues:** Each station processes one job at a time using a priority queue ordered by `priority` (`high` > `medium` > `low`), then `arrival_min`, then `job_id`.
+- **Events logged:** For every job, the simulator records `ARRIVAL_QUEUED`, `START_SERVICE`, and `COMPLETE_SERVICE`.
+- **Safe stop:** Any invalid or empty input halts immediately with `status=SAFE_STOP` and exit code `1`.
+
