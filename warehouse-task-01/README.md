@@ -1,0 +1,45 @@
+# Warehouse Simulation — Task 1 (Constraints & Validation)
+
+This task defines the baseline rules and input checks for a simulated warehouse job-processing model using synthetic data (`practice-data.csv`, `mock-input.json`, `data-dictionary.csv`, and `validation-template.csv`).
+
+## Setup & Tools
+I worked in VS Code using Python and `pandas` (`validate.py`), writing run logs to `logs/` and editing the CSV deliverables in a spreadsheet editor without altering formatting or values automatically.
+
+## What I Did
+1. Kept the raw files in `inputs/` unchanged.
+2. Defined the job routing, capacity, queue, and field rules in `outputs/constraints-table.csv`.
+3. Ran `validate.py` across normal (`T01`), missing-value (`T02`), and rule-violation (`T03`) test cases, saving output to `logs/`.
+4. Recorded the test outcomes in `outputs/validation-template.csv`.
+
+## Assumptions & Validation Rules
+- Jobs belong to `Station 1` through `Station 5` (24 jobs, 135 total `process_min` in the sample data), with no movement between stations in Task 1.
+- Each station handles one job at a time (`capacity = 1`) and runs jobs without preemption.
+- Queues order waiting jobs by priority (`high` > `medium` > `low`), then `arrival_min` ascending, then `job_id`.
+- Required columns are `job_id`, `station`, `arrival_min`, `process_min`, and `priority`, with unique text IDs, `arrival_min >= 0`, and `process_min > 0`.
+- Missing values in required fields are flagged as errors rather than filled in automatically.
+- In `validation-template.csv`, `Pass` means the validator gave the expected result—`T01` passed (`Valid: True`), while `T02` and `T03` caught bad/missing test data (`Valid: False`).
+
+## Limitations
+This is an early constraint and validation pass on 24 synthetic rows (`arrival_min` 1–60, `process_min` 1–10), with no real warehouse data, physical layout/travel times, setup/changeover times, shift schedules, or machine breakdowns yet.
+
+# Warehouse Simulation — Task 2: Design Control Logic
+
+## Overview
+This task builds on the Task 1 validation rules (`inputs/practice-data (1).csv`, 24 synthetic jobs) by adding a state-machine controller (`WarehouseController` in `control_sim.py`). Instead of only checking whether the input file is valid, the script runs valid jobs in order and stops safely whenever something is missing or breaks a rule.
+
+## Tools & Inputs
+- **Tools:** Python 3, `pandas`, VS Code, PowerShell
+- **Inputs (kept untouched in `inputs/`):**
+  - `practice-data (1).csv` (24 jobs, 5 fields: `job_id`, `station`, `arrival_min`, `process_min`, `priority`)
+  - `data-dictionary (1).csv`
+  - `mock-input (1).json`
+  - `validation-template (1).csv`
+
+## State Machine & Recovery Rules
+- **Normal flow:** `IDLE` -> `QUEUED` -> `RUNNING` -> `COMPLETED` -> `IDLE`
+- **Scheduling:** One job per station at a time (`Station 1` to `Station 5`), non-preemptive, ordered by priority (`high` > `medium` > `low`), then `arrival_min`, then `job_id`.
+- **Safe stop (`SAFE_STOP`):** Any missing column, empty file, blank/null value, duplicate `job_id`, invalid station/priority, or invalid timing (`arrival_min < 0` or `process_min <= 0`) stops the run immediately. Missing values are never silently filled in.
+- **Two-step recovery (fault latch):**
+  1. `clear_fault()` acknowledges the fault after the bad input or rule issue is fixed.
+  2. `reset()` returns the controller to `IDLE` and clears `station_clock` for the next run (blocked while a fault is still latched).
+

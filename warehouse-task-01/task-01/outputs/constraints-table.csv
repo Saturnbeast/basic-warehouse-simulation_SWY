@@ -1,0 +1,9 @@
+constraint_id,domain,rule,type,allowed_values,baseline_and_evidence
+C-01,Stations & routing,"Jobs route to their listed station only; no cross-station transfer in Task 01",Hard,"Station 1 to Station 5","24 sample jobs across 5 stations (4-5 jobs/station; 135 total process_min). Rejected Station 9 in T03"
+C-02,Station capacity,"Each station processes one job at a time (single server, batch size = 1)",Hard,"1 concurrent job per station","Assumed single-server operation per station across Station 1 to Station 5"
+C-03,Queue discipline,"Waiting jobs are ordered by priority (high > medium > low), then arrival_min ascending, then job_id",Hard,"{high, medium, low}; non-preemptive","high (6), medium (11), low (7) in sample. Rejected urgent in T03"
+C-04,Arrival time,"arrival_min is a non-negative number in minutes",Hard,"Numeric, arrival_min >= 0","Sample range: 1 to 60 min (T01 passed). Rejected -1 in T03"
+C-05,Process duration,"process_min is a strictly positive number in minutes",Hard,"Numeric, process_min > 0","Sample range: 1 to 10 min (T01 passed). Rejected 0 in T03"
+C-06,Schema & identifiers,"All 5 required fields exist; job_id is stored as text and is unique",Hard,"Non-empty unique text job_id","24 unique IDs (JOB-0001 to JOB-0024) in T01"
+C-07,Missing values,"Missing/null values in required fields must be flagged, never silently imputed",Hard,"No nulls in required columns","Flagged null process_min without replacement in T02"
+C-08,Data source & hygiene,"Use synthetic/fictional inputs only; keep original files untouched; no secrets or PII",Hard,"Local/sandbox synthetic data only","Fictional practice input (practice-data.csv) and synthetic rows in T02-T03"

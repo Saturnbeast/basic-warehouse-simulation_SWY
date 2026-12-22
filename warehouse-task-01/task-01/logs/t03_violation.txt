@@ -1,0 +1,4 @@
+=== T03: Constraint violation (synthetic invalid row) ===
+Rows checked: 25
+Valid: False
+Errors: ["Invalid station value(s): ['Station 9']", "Invalid priority value(s): ['urgent']", "Negative 'arrival_min' value(s) detected (constraint: arrival_min >= 0).", "Non-positive 'process_min' value(s) detected (constraint: process_min > 0)."]

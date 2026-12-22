@@ -1,0 +1,4 @@
+=== T02: Missing input (synthetic null process_min) ===
+Rows checked: 24
+Valid: False
+Errors: ["Column 'process_min' has 1 missing value(s) (not silently replaced)."]

@@ -1,0 +1,4 @@
+test_id,test_case,expected,observed,pass_fail,evidence
+T01,Normal input,"24 rows pass all schema and constraint checks","Rows checked: 24; Valid: True; Errors: []",Pass,logs/t01_normal.txt
+T02,Missing or empty input,"Flag missing field without silent replacement","Rows checked: 24; Valid: False; Column 'process_min' has 1 missing value(s) (not silently replaced).",Pass,logs/t02_missing.txt
+T03,Constraint violation,"Flag invalid station, priority, arrival_min, or process_min","Rows checked: 25; Valid: False; 4 errors flagged (Station 9, urgent, arrival_min -1, process_min 0)",Pass,logs/t03_violation.txt

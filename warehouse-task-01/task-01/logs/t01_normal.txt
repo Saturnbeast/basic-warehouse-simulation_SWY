@@ -1,0 +1,4 @@
+=== T01: Normal input (practice-data.csv) ===
+Rows checked: 24
+Valid: True
+Errors: []
