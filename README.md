@@ -67,3 +67,32 @@ This task builds on the Task 1–2 validation and control rules by running a dis
 - **Events logged:** For every job, the simulator records `ARRIVAL_QUEUED`, `START_SERVICE`, and `COMPLETE_SERVICE`.
 - **Safe stop:** Any invalid or empty input halts immediately with `status=SAFE_STOP` and exit code `1`.
 
+
+# Warehouse Simulation — Task 4: Measure Throughput
+
+## Overview
+This task extends the Task 3 discrete-event workflow simulation (`sim_workflow.py`) to support multi-server capacity per station. Using `sim_throughput.py`, it compares throughput, makespan, waiting time, and turnaround time across 24 synthetic jobs under two staffing scenarios: **Baseline (1 operator/station)** and **Expanded (2 operators/station)**.
+
+## Tools & Inputs
+- **Tools:** Python 3, `pandas`, `heapq`, Visual Studio Code, PowerShell
+- **Inputs (kept untouched):**
+  - `practice-data (3).csv` (24 synthetic jobs across `job_id`, `station`, `arrival_min`, `process_min`, `priority`)
+  - `data-dictionary (3).csv`
+  - `mock-input (3).json`
+  - `validation-template (3).csv`
+- **Outputs:**
+  - `sim_throughput.py` (multi-server priority-queue simulation script)
+  - `task4_throughput_comparison.csv` (summary metrics for both staffing scenarios)
+  - `task4_staffing_schedule.csv` (per-job schedule for both scenarios)
+  - `validation-template-task4.csv` (validation results for `T01`–`T03`)
+  - `task4_staffing_comparison.png` (side-by-side throughput and wait-time chart)
+
+## How It Works
+- **Validation first:** Rejects empty files, missing columns, null values, duplicate `job_id`s, invalid stations/priorities, non-numeric timings, and bounds violations (`arrival_min < 0` or `process_min <= 0`). Invalid inputs halt immediately with `status=SAFE_STOP` and exit code `1`.
+- **Multi-server priority queues:** Each station processes jobs using `1` or `2` parallel operators ordered by `priority` (`high` > `medium` > `low`), then `arrival_min`, then `job_id`.
+- **Throughput formula:** `Throughput (jobs/hr) = (Completed Jobs / Makespan in min) × 60`.
+
+## How to Run
+```powershell
+python .\sim_throughput.py "practice-data.csv"
+
